@@ -1,0 +1,36 @@
+name: GraphArch
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install GraphArch
+        id: grapharch
+        uses: EKGF/grapharch/.github/actions/grapharch@e1b44991ca5932112bbee1f49ebcf88bf3541fb3
+        with:
+          mode: install
+      - name: Build the documentation site
+        env:
+          GRAPHARCH: ${{ steps.grapharch.outputs.binary-path }}
+          GRAPHARCH_SOURCE: "README.md"
+        run: |
+          "$GRAPHARCH" build --offline --output "$RUNNER_TEMP/grapharch-output" -- "$GRAPHARCH_SOURCE" || exit $?
+          test -f "$RUNNER_TEMP/grapharch-output/site/index.html"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: grapharch-website
+          path: ${{ runner.temp }}/grapharch-output/site
+          if-no-files-found: error
