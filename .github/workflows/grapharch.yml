@@ -24,7 +24,7 @@ jobs:
           mode: install
       - name: Build the documentation site
         env:
-          GRAPHARCH: ${ steps.grapharch.outputs.binary-path }
+          GRAPHARCH: ${{ steps.grapharch.outputs.binary-path }}
           GRAPHARCH_SOURCE: "README.md"
         run: |
           "$GRAPHARCH" build --offline --output "$RUNNER_TEMP/grapharch-output" -- "$GRAPHARCH_SOURCE" || exit $?
@@ -32,5 +32,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: grapharch-website
-          path: ${ runner.temp }/grapharch-output/site
+          path: ${{ runner.temp }}/grapharch-output/site
           if-no-files-found: error
